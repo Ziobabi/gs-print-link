@@ -131,25 +131,126 @@
   // Frase che si scrive e si cancella come digitata a mano: aggiungere o togliere voci dall'elenco
   (function () {
     var idee = [
-      "avrei bisogno di un sottobicchiere con il mio logo.",
-      "si è rotto il gancio della tapparella.",
-      "cerco un regalo per un amico che ha tutto.",
-      "si può incidere la targa del cane?",
-      "quanto costa una targa per la porta?",
-      "vorrei stupire i miei nonni.",
+      "vorrei un sottobicchiere che parli un po' di me.",
+      "vorrei dei sottobicchieri incisi da regalare.",
+      "avrei bisogno di sottobicchieri con il mio logo.",
+      "vorrei un tagliere con due nomi e un cuore.",
+      "vorrei un pannello in legno che racconti di me.",
+      "vorrei un quadretto con le nostre iniziali.",
+      "vorrei un vassoio per le colazioni della domenica.",
+      "vorrei un sottopentola a forma di cuore.",
+      "vorrei un orologio in legno fatto su misura.",
+      "vorrei un calendario dei ricordi in legno.",
+      "vorrei una targa che dia il benvenuto a casa.",
+      "vorrei un numero civico che si faccia notare.",
+      "vorrei una targhetta per la cameretta.",
+      "vorrei una targa per ricordare il mio cane.",
+      "mi serve una medaglietta per il mio gatto.",
+      "vorrei una lanterna con le foto di famiglia.",
+      "vorrei una lampada che accenda un bel ricordo.",
+      "vorrei una litofania con la foto più cara che ho.",
+      "vorrei un album per custodire i momenti belli.",
+      "cerco una box per custodire i ricordi.",
+      "vorrei un portafoto che sorrida con me.",
       "vorrei la mia casa in miniatura.",
-      "avrei bisogno di una staffa su misura.",
-      "ho in mente una lampada con la mia foto."
+      "vorrei una miniatura della mia prima auto.",
+      "vorrei un centrotavola per le feste.",
+      "vorrei una statuina di me, solo un po' più alta.",
+      "vorrei un portachiavi che mi porti fortuna.",
+      "vorrei un segnalibro speciale per la nonna.",
+      "mi servono bomboniere con un tocco speciale.",
+      "mi servono le targhette per le bomboniere.",
+      "mi piacerebbe un segnaposto per il grande giorno.",
+      "vorrei un topper per la torta di compleanno.",
+      "vorrei un addobbo per l'albero con un nome.",
+      "mi piacerebbe un presepe piccolo e tutto mio.",
+      "vorrei un regalo di compleanno mai visto.",
+      "cerco un'idea per il nostro anniversario.",
+      "cerco un pensiero per un amico che ha già tutto.",
+      "vorrei far brillare gli occhi ai miei nonni.",
+      "vorrei stupire la mamma, senza i soliti fiori.",
+      "cerco un pensiero per la festa del papà.",
+      "vorrei dire grazie alla maestra con un regalo.",
+      "mi piacerebbe un ricordo per il battesimo.",
+      "vorrei un regalo per festeggiare una laurea.",
+      "cerco un pensiero per i testimoni di nozze.",
+      "vorrei organizzare i cassetti su misura.",
+      "avrei bisogno di un organizer per la scrivania.",
+      "mi serve un porta-capsule per il caffè.",
+      "vorrei un appendiabiti a forma di gatto.",
+      "mi serve un gancio per le chiavi smarrite.",
+      "vorrei un espositore per le mie collezioni.",
+      "vorrei una box per le mie carte preferite.",
+      "mi serve un porta-dadi per le serate di gioco.",
+      "mi serve un segnapunti per le serate tra amici.",
+      "vorrei dei dadi da gioco fuori dal comune.",
+      "vorrei un supporto per le cuffie da gioco.",
+      "vorrei un posto d'onore per il mio controller.",
+      "mi serve un supporto su misura per il PC.",
+      "vorrei un case che faccia bella figura.",
+      "vorrei un chin mount per le avventure in moto.",
+      "mi serve un pezzo introvabile per la moto.",
+      "avrei bisogno di un pezzo su misura per la bici.",
+      "si può rifare un pulsante del trattore?",
+      "si può rifare un ingranaggio che si è rotto?",
+      "si può rifare il gancio della tapparella?",
+      "si può rifare la manopola della lavatrice?",
+      "mi serve un gancetto per l'aspirapolvere.",
+      "avrei bisogno di un pezzo di ricambio.",
+      "avrei bisogno di una staffa fatta su misura.",
+      "mi serve il tappo che non trovo da nessuna parte.",
+      "mi serve un pomello per il cassetto della nonna.",
+      "mi piacerebbe uno stencil con il mio disegno.",
+      "vorrei uno stampino per biscotti a forma di cuore.",
+      "mi serve un cutter per la pasta di zucchero.",
+      "vorrei uno stampo per dare forma alla frutta.",
+      "vorrei un supporto elegante per la chitarra.",
+      "vorrei un fermaporta con un bel caratterino.",
+      "vorrei un'insegna per il mio piccolo negozio.",
+      "mi servono dei portamenu per il mio locale.",
+      "vorrei dei gadget con il logo della squadra.",
+      "vorrei un biglietto da visita che si ricordi.",
+      "mi serve un prototipo per una mia invenzione.",
+      "vorrei delle etichette per i miei barattoli.",
+      "vorrei il mio logo inciso su un regalo.",
+      "si può trasformare un mio disegno in un oggetto?",
+      "si può incidere un nome su un portachiavi?",
+      "quanto costa una targa per la porta?",
+      "quanto costa un sottobicchiere personalizzato?",
+      "vorrei un trono su misura per il mio gatto.",
+      "vorrei un castello per il mio pesce rosso.",
+      "vorrei un draghetto... grande quanto il divano.",
+      "vorrei la torre di Pisa, ma che stia dritta.",
+      "vorrei un Oscar per lo zio più dolce dell'anno.",
+      "vorrei una medaglia: ho rifatto il letto.",
+      "vorrei un trofeo per il parcheggio perfetto.",
+      "vorrei un cartello \"genio al lavoro\".",
+      "vorrei un cartello \"qui si fa il pisolino\".",
+      "vorrei una coroncina per chi lava i piatti.",
+      "mi serve un ombrellino per il mio cactus.",
+      "vorrei un razzo piccolino, da salotto.",
+      "vorrei un robottino che mi faccia compagnia.",
+      "vorrei la luna sul comodino, in litofania."
     ];
 
+
     var campo = document.getElementById("idea"), n = 0, i = 0, cancello = false;
+    // ordine casuale: si mescola il mazzo e si rimescola quando finisce, senza ripetizioni di fila
+    function mescola(ultima) {
+      for (var k = idee.length - 1; k > 0; k--) {
+        var j = Math.floor(Math.random() * (k + 1)), x = idee[k];
+        idee[k] = idee[j]; idee[j] = x;
+      }
+      if (idee[0] === ultima) idee.push(idee.shift());
+    }
+    mescola();
     function batti() {
       var frase = idee[n];
       i += cancello ? -1 : 1;
       campo.textContent = frase.slice(0, i);
       var attesa = cancello ? 35 : 55 + Math.random() * 90 + (frase[i - 1] === " " ? 90 : 0);
       if (!cancello && i === frase.length) { cancello = true; attesa = 1900; }
-      else if (cancello && i === 0) { cancello = false; n = (n + 1) % idee.length; attesa = 450; }
+      else if (cancello && i === 0) { cancello = false; if (++n === idee.length) { mescola(idee[n - 1]); n = 0; } attesa = 450; }
       setTimeout(batti, attesa);
     }
     setTimeout(batti, 600);
