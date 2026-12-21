@@ -28,7 +28,19 @@
 <body>
 <main>
   <h1>_gs_print_</h1>
-  <p>Cosa vuoi fare?</p>
+  <p id="saluto">Cosa vuoi fare?</p>
+  <script>
+    // Auguri in base alla data del telefono: [dal, al, testo], date come MMGG (inclusi)
+    var auguri = [
+      [1208, 1226, "GS Print ti augura un buon Natale"],
+      [1227, 1231, "GS Print ti augura un felice anno nuovo"],
+      [101, 106, "GS Print ti augura un felice anno nuovo"]
+    ];
+    var d = new Date(), oggi = (d.getMonth() + 1) * 100 + d.getDate();
+    auguri.forEach(function (a) {
+      if (oggi >= a[0] && oggi <= a[1]) document.getElementById("saluto").textContent = a[2];
+    });
+  </script>
   <a class="primary" href="https://www.instagram.com/_gs_print_/">Apri Instagram</a>
   <a class="secondary" href="https://open.spotify.com/track/1PtQJZVZIdWIYdARpZRDFO">Ascolta Running Up That Hill</a>
 </main>
