@@ -21,6 +21,7 @@
   }
   .primary { background: #00d4d8; color: #161d22; }
   .secondary { background: #4d5e68; color: #eae2d5; }
+  a[hidden] { display: none; }
   a:active { transform: scale(.98); }
   a:focus-visible { outline: 2px solid #eae2d5; outline-offset: 3px; }
 </style>
@@ -42,7 +43,21 @@
     });
   </script>
   <a class="primary" href="https://www.instagram.com/_gs_print_/">Apri Instagram</a>
-  <a class="secondary" href="https://open.spotify.com/track/1PtQJZVZIdWIYdARpZRDFO">Ascolta Running Up That Hill</a>
+  <a class="secondary" id="brano" hidden>Ascolta il brano</a>
+  <script>
+    // Un brano per tag: numero del tag (?t=N nell'indirizzo) -> [titolo, codice Spotify]
+    var brani = {
+      "1": ["Running Up That Hill", "1PtQJZVZIdWIYdARpZRDFO"]
+    };
+    // Senza numero vale il tag 1; un numero senza brano mostra solo Instagram
+    var b = brani[new URLSearchParams(location.search).get("t") || "1"];
+    if (b) {
+      var link = document.getElementById("brano");
+      link.textContent = "Ascolta " + b[0];
+      link.href = "https://open.spotify.com/track/" + b[1];
+      link.hidden = false;
+    }
+  </script>
 </main>
 </body>
 </html>
