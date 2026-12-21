@@ -114,7 +114,8 @@
     if (oggi >= p[0] && oggi <= p[1]) {
       document.body.className = p[2];
       document.getElementById("saluto").innerHTML = "<small>GS Print ti augura</small><strong>" + p[3] + "</strong>";
-      nevica = true;
+      // la neve solo nei temi invernali: gli altri periodi cambiano colori e saluto
+      nevica = p[2] === "natale" || p[2] === "anno-nuovo";
     }
   });
 
