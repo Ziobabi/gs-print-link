@@ -104,7 +104,7 @@
   // Neve che cade e si deposita su logo, pulsanti e fondo pagina
   if (nevica) (function () {
     var tela = document.getElementById("neve"), c = tela.getContext("2d");
-    var W, H, superfici = [], fiocchi = [];
+    var W, H, superfici = [], fiocchi = [], caduti = [], ultimoScrollo = 0;
     var maschera = new Image();
 
     // Per ogni colonna del logo, il primo punto pieno dall'alto
@@ -119,15 +119,30 @@
         ys[x] = null;
         for (var y = 0; y < h; y++) if (px[(y * w + x) * 4 + 3] > 128) { ys[x] = r.top + y; break; }
       }
-      return superficie(r.left, ys, 7);
+      return superficie(r.left, ys, 8, 9);
     }
-    function superficie(x, ys, max) {
-      return { x: Math.round(x), ys: ys, max: max, h: ys.map(function () { return 0; }) };
+    // cap = altezza massima colonna per colonna: sfuma a zero ai bordi ed è un po' irregolare
+    function superficie(x, ys, max, sfuma) {
+      var cap = [], fase = Math.random() * 6.3, da = 0;
+      for (var i = 0; i <= ys.length; i++) {
+        if (i < ys.length && ys[i] !== null && (i === da || Math.abs(ys[i] - ys[i - 1]) < 4)) continue;
+        for (var j = da; j < i; j++) {
+          var bordo = sfuma ? Math.sin(Math.min(1, Math.min(j - da, i - 1 - j) / sfuma) * Math.PI / 2) : 1;
+          var mosso = .74 + .17 * Math.sin(j / 17 + fase) + .09 * Math.sin(j / 6.5 + fase * 3);
+          cap[j] = max * bordo * mosso;
+        }
+        if (i < ys.length && ys[i] === null) { cap[i] = 0; da = i + 1; } else da = i;
+      }
+      return { x: Math.round(x), ys: ys, cap: cap, h: ys.map(function () { return 0; }) };
     }
-    function piana(x, y, largo, margine, max) {
-      var ys = [];
-      for (var i = 0; i < largo - margine * 2; i++) ys.push(y);
-      return superficie(x + margine, ys, max);
+    // bordo superiore di un pulsante, angoli arrotondati compresi
+    function pulsante(r) {
+      var ys = [], raggio = 14, largo = Math.round(r.width);
+      for (var i = 0; i < largo; i++) {
+        var d = Math.min(i + .5, largo - i - .5);
+        ys.push(d < raggio ? r.top + raggio - Math.sqrt(raggio * raggio - (raggio - d) * (raggio - d)) : r.top);
+      }
+      return superficie(r.left, ys, 10, 30);
     }
     function misura() {
       var dpr = window.devicePixelRatio || 1;
@@ -136,9 +151,9 @@
       superfici = [profiloLogo()];
       document.querySelectorAll("main > a:not([hidden])").forEach(function (a) {
         var r = a.getBoundingClientRect();
-        superfici.push(piana(r.left, r.top, r.width, 9, 8));
+        superfici.push(pulsante(r));
       });
-      superfici.push(piana(0, H, W, 0, 22));
+      superfici.push(superficie(0, new Array(Math.ceil(W)).fill(H), 24, 0));
       fiocchi = [];
       for (var i = 0; i < Math.min(130, W * H / 4500); i++) fiocchi.push(nuovo(Math.random() * H));
     }
@@ -146,27 +161,57 @@
       return { x: Math.random() * W, y: y, r: 1 + Math.random() * 2.2, v: .35 + Math.random() * .8, f: Math.random() * 6.3 };
     }
     function deposita(s, i, r) {
-      // mucchietto a campana, più basso ai lati
-      for (var k = -4; k <= 4; k++) {
+      for (var k = -7; k <= 7; k++) {
         var j = i + k;
         if (j >= 0 && j < s.h.length && s.ys[j] !== null)
-          s.h[j] = Math.min(s.max, s.h[j] + r * .28 * (1 - Math.abs(k) / 5));
+          s.h[j] = Math.max(s.h[j], Math.min(s.cap[j], s.h[j] + r * .38 * (1 - Math.abs(k) / 8)));
       }
+    }
+    // disegna ogni mucchio come una sagoma continua, con il profilo ammorbidito
+    function mucchio(s) {
+      var n = s.h.length, morbido = s.h.map(function (v, i) {
+        var somma = 0, peso = 0;
+        for (var k = -4; k <= 4; k++) if (i + k >= 0 && i + k < n) { somma += s.h[i + k] * (5 - Math.abs(k)); peso += 5 - Math.abs(k); }
+        return somma / peso;
+      });
+      for (var da = 0; da < n; da++) {
+        if (morbido[da] < .15 || s.ys[da] === null) continue;
+        var a = da;
+        while (a + 1 < n && morbido[a + 1] >= .15 && s.ys[a + 1] !== null && Math.abs(s.ys[a + 1] - s.ys[a]) < 4) a++;
+        c.beginPath();
+        c.moveTo(s.x + da - 1, s.ys[da] + .5);
+        for (var i = da; i <= a; i++) c.lineTo(s.x + i, s.ys[i] - morbido[i]);
+        c.lineTo(s.x + a + 1, s.ys[a] + .5);
+        for (var j = a; j >= da; j--) c.lineTo(s.x + j, s.ys[j] + 1);
+        c.fill();
+        da = a;
+      }
+    }
+    // la neve depositata si stacca e cade
+    function scrolla() {
+      if (Date.now() - ultimoScrollo < 900) return;
+      ultimoScrollo = Date.now();
+      superfici.forEach(function (s) {
+        for (var i = 0; i < s.h.length; i += 3) {
+          if (s.h[i] < .8 || s.ys[i] === null) continue;
+          caduti.push({ x: s.x + i, y: s.ys[i] - s.h[i] / 2, r: Math.min(4, 1 + s.h[i] * .25 * (.5 + Math.random())),
+                        vx: (Math.random() - .5) * 2.5, vy: -Math.random() * (s.ys[i] >= H ? 7 : 2.5) });
+        }
+        s.h.fill(0);
+      });
     }
     function disegna() {
       c.clearRect(0, 0, W, H);
       c.fillStyle = "#fff";
-      superfici.forEach(function (s) {
-        for (var i = 0; i < s.h.length; i++)
-          if (s.h[i] > .4) c.fillRect(s.x + i, s.ys[i] - s.h[i], 1.4, s.h[i] + .8);
-      });
+      superfici.forEach(mucchio);
       c.globalAlpha = .85;
-      fiocchi.forEach(function (f) {
+      fiocchi.concat(caduti).forEach(function (f) {
         c.beginPath(); c.arc(f.x, f.y, f.r, 0, 6.3); c.fill();
       });
       c.globalAlpha = 1;
     }
     function passo(t) {
+      caduti = caduti.filter(function (f) { f.vy += .22; f.x += f.vx; f.y += f.vy; return f.y < H + 8; });
       fiocchi.forEach(function (f, n) {
         var prima = f.y;
         f.y += f.v; f.x += Math.sin(t / 900 + f.f) * .35;
@@ -182,6 +227,24 @@
       disegna();
       requestAnimationFrame(passo);
     }
+    var tasto = document.getElementById("logo"), prec = null, inAscolto = false;
+    function movimento(e) {
+      var a = e.accelerationIncludingGravity;
+      if (!a || a.x === null) return;
+      if (prec && Math.abs(a.x - prec[0]) + Math.abs(a.y - prec[1]) + Math.abs(a.z - prec[2]) > 22) scrolla();
+      prec = [a.x, a.y, a.z];
+    }
+    function ascolta() {
+      if (!inAscolto) { inAscolto = true; addEventListener("devicemotion", movimento); }
+    }
+    var serveConsenso = window.DeviceMotionEvent && typeof DeviceMotionEvent.requestPermission === "function";
+    if (window.DeviceMotionEvent && !serveConsenso) ascolta();
+    tasto.addEventListener("click", function () {
+      if (serveConsenso && !inAscolto)
+        DeviceMotionEvent.requestPermission().then(function (esito) { if (esito === "granted") ascolta(); }).catch(function () {});
+      scrolla();
+    });
+
     maschera.onload = function () {
       misura(); disegna();
       var larghezza = innerWidth;
