@@ -38,6 +38,8 @@
   #saluto small { font: 11px/1.4 Michroma, system-ui, sans-serif; letter-spacing: .22em; text-transform: uppercase; }
   #saluto strong { font: min(58px, 14vw)/1.2 "Great Vibes", cursive; color: var(--logo); margin-top: 8px; }
   .invito { margin: 14px 0 26px; color: var(--tenue); font-size: 16px; line-height: 1.5; text-wrap: balance; }
+  .cursore { display: inline-block; width: 2px; height: 1.1em; margin-left: 2px; vertical-align: text-bottom; background: currentColor; animation: lampeggia 1s steps(1) infinite; }
+  @keyframes lampeggia { 50% { opacity: 0; } }
   a {
     display: flex; align-items: center; justify-content: center; gap: 10px; padding: 16px; margin-top: 16px; border-radius: 14px;
     text-decoration: none; font-size: 16px; font-weight: 600;
@@ -48,6 +50,11 @@
   #alternativa { margin-top: 9px; font-size: 13px; color: var(--tenue); }
   #alternativa a { display: inline; margin: 0; padding: 0; border: 0; font-size: inherit; font-weight: 400; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
   a.cta { background: var(--cta); border-color: var(--cta); color: var(--cta-testo); font-size: 19px; padding: 19px; }
+  #idea { color: var(--logo); font-weight: 600; }
+  .riquadro { margin-top: 30px; padding: 16px 14px 14px; border: 1.5px solid var(--bordo); border-radius: 24px; background: rgba(255,255,255,.05); text-align: left; }
+  .bozza { min-height: 2.9em; padding: 0 4px; font-size: 16px; line-height: 1.45; }
+  @media (max-width: 359px) { .bozza { min-height: 4.4em; } }
+  a.scrivici { margin-top: 12px; padding: 12px; border-radius: 30px; background: var(--cta); border-color: var(--cta); color: var(--cta-testo); }
   a:active { transform: scale(.98); }
   a:focus-visible { outline: 2px solid var(--testo); outline-offset: 3px; }
   #neve { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
@@ -60,9 +67,11 @@
   </div>
 
   <h1 id="saluto">GS Print</h1>
-  <p class="invito">Hai un'idea o un regalo in mente?<br>Raccontacela: la realizziamo per te.</p>
 
-  <a class="cta" href="https://ig.me/m/_gs_print_"><svg class="icona" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor" stroke="none"/></svg><span>Scrivi a GS Print</span></a>
+  <div class="riquadro">
+    <p class="bozza" aria-hidden="true">Ciao GS Print, <span id="idea"></span><span class="cursore"></span></p>
+    <a class="scrivici" href="https://ig.me/m/_gs_print_"><svg class="icona" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor" stroke="none"/></svg><span>Scrivi la tua idea</span></a>
+  </div>
   <a id="brano" hidden><svg class="icona" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#1ed760"/><g fill="none" stroke="#121212" stroke-linecap="round"><path d="M5.8 8.9c4.2-1.3 9-0.9 12.6 1.2" stroke-width="2.1"/><path d="M6.6 12.4c3.6-1 7.400-0.6 10.400 1.100" stroke-width="1.8"/><path d="M7.4 15.600c2.900-0.7 5.800-0.400 8.300 1" stroke-width="1.500"/></g></svg><span>Ascolta il brano</span></a>
   <p id="alternativa" hidden>Non usi Spotify? <a id="amazon">Ascoltala su Amazon Music</a></p>
   <a href="https://www.instagram.com/_gs_print_/"><svg class="icona" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor" stroke="none"/></svg><span>Seguici su Instagram</span></a>
@@ -119,6 +128,33 @@
     }
   });
 
+  // Frase che si scrive e si cancella come digitata a mano: aggiungere o togliere voci dall'elenco
+  (function () {
+    var idee = [
+      "avrei bisogno di un sottobicchiere con il mio logo.",
+      "si è rotto il gancio della tapparella.",
+      "cerco un regalo per un amico che ha tutto.",
+      "si può incidere la targa del cane?",
+      "quanto costa una targa per la porta?",
+      "vorrei stupire i miei nonni.",
+      "vorrei la mia casa in miniatura.",
+      "avrei bisogno di una staffa su misura.",
+      "ho in mente una lampada con la mia foto."
+    ];
+
+    var campo = document.getElementById("idea"), n = 0, i = 0, cancello = false;
+    function batti() {
+      var frase = idee[n];
+      i += cancello ? -1 : 1;
+      campo.textContent = frase.slice(0, i);
+      var attesa = cancello ? 35 : 55 + Math.random() * 90 + (frase[i - 1] === " " ? 90 : 0);
+      if (!cancello && i === frase.length) { cancello = true; attesa = 1900; }
+      else if (cancello && i === 0) { cancello = false; n = (n + 1) % idee.length; attesa = 450; }
+      setTimeout(batti, attesa);
+    }
+    setTimeout(batti, 600);
+  })();
+
   // Neve che cade e si deposita su logo, pulsanti e fondo pagina
   if (nevica) (function () {
     var tela = document.getElementById("neve"), c = tela.getContext("2d");
@@ -154,8 +190,8 @@
       return { x: Math.round(x), ys: ys, cap: cap, h: ys.map(function () { return 0; }) };
     }
     // bordo superiore di un pulsante, angoli arrotondati compresi
-    function pulsante(r) {
-      var ys = [], raggio = 14, largo = Math.round(r.width);
+    function pulsante(r, raggio) {
+      var ys = [], largo = Math.round(r.width);
       for (var i = 0; i < largo; i++) {
         var d = Math.min(i + .5, largo - i - .5);
         ys.push(d < raggio ? r.top + raggio - Math.sqrt(raggio * raggio - (raggio - d) * (raggio - d)) : r.top);
@@ -167,9 +203,9 @@
       W = innerWidth; H = innerHeight;
       tela.width = W * dpr; tela.height = H * dpr; c.setTransform(dpr, 0, 0, dpr, 0, 0);
       superfici = [profiloLogo()];
-      document.querySelectorAll("main > a:not([hidden])").forEach(function (a) {
+      document.querySelectorAll("main > a:not([hidden]), main > .riquadro").forEach(function (a) {
         var r = a.getBoundingClientRect();
-        superfici.push(pulsante(r));
+        superfici.push(pulsante(r, Math.min(parseFloat(getComputedStyle(a).borderTopLeftRadius) || 14, r.height / 2)));
       });
       superfici.push(superficie(0, new Array(Math.ceil(W)).fill(H), 24, 0));
       fiocchi = [];
